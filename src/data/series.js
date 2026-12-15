@@ -12,8 +12,8 @@ export const SITE = {
   city: 'Sukabumi',
   region: 'Jawa Barat',
   instagram: 'canioboutique',
-  waNumber: '6281977722033',
-  waDisplay: '+62 819-7772-2033',
+  waNumber: '27748304118',
+  waDisplay: 'Hubungi Admin',
 };
 
 export const PACK_NOTE =

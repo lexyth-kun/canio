@@ -1,8 +1,10 @@
 import { waLink } from '../data/series.js';
+import { enhanceSelects } from './select.js';
 
 // Formulir mitra: tidak mengirim data ke server, hanya merangkai pesan WhatsApp.
 export function initMitraForm(form) {
   if (!form) return;
+  enhanceSelects(form, { theme: 'atelier' });
   const err = form.querySelector('[data-form-error]');
   form.addEventListener('submit', (e) => {
     e.preventDefault();
