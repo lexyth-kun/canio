@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://canio.biz.id/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image><image:loc>https://canio.biz.id/og-image.jpg</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/series/almira.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/series/kirana.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/series/amara.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/series/rosalyn.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/series/naura-heritage.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/series/tanaya.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/series/adelia.webp</image:loc></image:image>
+  </url>
+</urlset>

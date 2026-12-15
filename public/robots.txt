@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://canio.biz.id/sitemap.xml
