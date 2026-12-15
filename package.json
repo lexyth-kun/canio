@@ -4,6 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Canio Boutique — lookbook katalog grosir B2B 3D (canio.biz.id)",
+  "homepage": "https://canio.biz.id",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lexyth-kun/canio.git"
+  },
   "engines": {
     "node": ">=20.19"
   },
