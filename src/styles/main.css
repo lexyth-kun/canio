@@ -936,8 +936,7 @@ em {
 }
 .terms__photo img {
   width: 100%;
-  height: clamp(280px, 38vw, 440px);
-  object-fit: cover;
+  height: auto;
   border-radius: 18px;
 }
 .terms__photo figcaption {
@@ -1742,12 +1741,7 @@ em {
     top: 74px;
     margin: 32px 0 18px;
   }
-  .card__line {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
+  .card--more .btn { padding: 10px 8px; font-size: 13px; }
   .card__specs dd {
     font-size: 12.5px;
   }

@@ -1,26 +1,19 @@
 // Pemuat model 3D (.glb) per seri — siap pakai, nonaktif secara default.
 //
 // Cara mengaktifkan:
-//   1. Taruh file di public/assets/models/<id-seri>.glb (mis. almira.glb, kirana.glb, ...).
+//   1. Taruh file di public/assets/models/<id-seri>.glb (mis. tanaya-sage.glb).
 //   2. Ubah `enableGlbModels` menjadi true.
 // Model otomatis diskalakan setinggi panel, diletakkan di grup animasi yang sama dengan panel
 // foto (grup `anim` tiap slot), sehingga ikut diputar cincin, fokus, dan tilt GSAP ScrollTrigger.
 // Selama flag = false, tidak ada request jaringan sama sekali (GLTFLoader bahkan tidak di-import).
 import * as THREE from 'three';
+import { SERIES } from './data/series.js';
 
 export const MODEL_CONFIG = {
   enableGlbModels: false,
   basePath: '/assets/models/',
   // id seri -> nama file. Seri tanpa entri tetap memakai panel foto.
-  files: {
-    almira: 'almira.glb',
-    kirana: 'kirana.glb',
-    amara: 'amara.glb',
-    rosalyn: 'rosalyn.glb',
-    'naura-heritage': 'naura-heritage.glb',
-    tanaya: 'tanaya.glb',
-    adelia: 'adelia.glb',
-  },
+  files: Object.fromEntries(SERIES.map(({ id }) => [id, id + '.glb'])),
   targetHeight: 2.3, // unit dunia; panel foto setinggi 2.43
   hidePanelWhenLoaded: true,
   castShadow: true,

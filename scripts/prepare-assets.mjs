@@ -1,112 +1,95 @@
-// Pipeline aset Canio: crop foto katalog resmi -> WebP, logo emas -> WebP transparan.
-// Jalankan sekali: `npm run assets` (butuh folder sumber Laporan PKL di mesin lokal).
 import sharp from 'sharp';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
+import { SERIES } from '../src/data/series.js';
 
-const ROOT = '/Users/lexyth/Desktop/Laporan PKL/Aset Logo Kunproduction & Foto Brand_Adrian Ali Muthi';
-const CLIENT = path.join(ROOT, '04_Aset_Resmi_Klien/Canio_Boutique');
-const CURATED = path.join(ROOT, '05_Foto_Kurasi_Sumber_Terpercaya');
-const OUT = path.resolve('public/assets');
+const desktop = path.join(os.homedir(), 'Desktop');
+const catalog = process.env.CANIO_CATALOG || path.join(desktop, '03_Laporan-PKL-UMT/Fokus Website/Aset_Karya_Asli_Klien/02_Canio-Boutique');
+const work = process.env.CANIO_WORK || path.join(desktop, '04_Proyek-Web-dan-Portfolio/adrianmuthi/assets/work');
+const files = {
+  sage: 'ChatGPT Image Sep 7, 2026, 07_12_45 AM (4).png',
+  rose: 'ChatGPT Image Sep 5, 2026, 09_34_58 AM (2).png',
+  midnight: 'ChatGPT Image Sep 5, 2026, 09_34_58 AM (4).png',
+  mocha: 'ChatGPT Image Sep 5, 2026, 09_34_59 AM (9).png',
+  trio: 'ChatGPT Image Sep 5, 2026, 09_34_59 AM (8).png',
+  naura: 'ChatGPT Image 26 Agu 2026, 11.17.52 (1).png',
+  aurelia: 'canio-1.webp',
+  signature: 'canio-2.webp',
+};
+const input = key => sharp(path.join(files[key].endsWith('webp') ? work : catalog, files[key]));
+const svg = (w, h, content) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${content}</svg>`);
 
-const src = {
-  logo: path.join(CLIENT, 'Canio_Logo_CN_Gold_Official.png'),
-  lace: path.join(CLIENT, 'Canio_Catalog_Midnight_Lace_Official.jpg'),
-  didi: path.join(CLIENT, 'Canio_Catalog_Didi_Maxi_Set.jpg'),
-  ailza: path.join(CLIENT, 'Canio_Catalog_Ailza_Set_Official.jpg'),
-  celestia: path.join(CLIENT, 'Canio_Banner_Celestia_5Colours_Shopee.jpg'),
-  interior: path.join(CURATED, 'Pexels_Minimalist_Boutique_Interior.jpg'),
-  rack: path.join(CURATED, 'Pexels_Boutique_Garment_Rack_Clean.jpg'),
-  editorial: path.join(CURATED, 'Pexels_Minimal_Editorial_Apparel_Rack.jpg'),
+// Paths only clip the garment pixels from the supplied posters, in source coordinates.
+const clips = {
+  'tanaya-sage': {
+    key: 'sage', height: 936,
+    d: 'M377 309 Q407 339 444 309 L464 324 L514 348 Q522 350 524 362 L582 677 Q586 692 581 710 L593 747 L553 761 L544 735 Q605 1017 686 1200 Q633 1230 560 1228 Q412 1243 377 1236 Q310 1240 256 1244 Q191 1240 106 1217 Q201 975 267 758 L258 761 L215 746 L225 709 Q216 690 225 657 L289 369 Q291 345 307 341 L362 322 Z',
+  },
+  'tanaya-rose': {
+    key: 'rose', height: 936,
+    d: 'M449 589 Q473 604 500 589 L517 603 L554 615 Q564 618 567 638 L609 838 Q613 858 606 874 L609 902 L584 909 L578 908 Q612 1116 642 1262 L625 1270 L625 1283 Q589 1291 550 1281 L407 1281 Q364 1282 309 1267 Q338 1082 375 907 L369 910 L341 902 L345 872 Q339 859 345 831 L385 632 Q386 618 398 615 L435 603 Z',
+  },
+  'tanaya-midnight': {
+    key: 'midnight', height: 1030, detail: true,
+    d: 'M264 175 Q304 222 364 179 L391 199 L449 221 Q462 228 466 253 L530 584 Q538 650 522 677 L515 725 L511 723 L539 938 L55 938 L109 690 L103 656 Q69 577 82 501 Q110 365 160 229 Q164 215 181 211 L233 196 Z',
+  },
+  'tanaya-mocha': {
+    key: 'mocha', height: 1030, detail: true,
+    d: 'M235 180 Q280 226 335 181 L364 201 L426 225 Q444 230 449 259 Q499 451 515 581 Q518 657 496 709 L485 763 L469 766 L496 936 L47 936 L80 758 L73 755 L70 694 Q41 622 51 559 Q73 420 115 250 Q118 226 139 221 L200 203 Z',
+  },
+  'signature-plum': {
+    key: 'signature', height: 765,
+    d: 'M397 356 Q402 317 432 315 L439 305 Q487 323 563 307 Q621 298 641 312 L642 329 L653 333 L656 373 L664 379 L667 403 L686 446 L687 635 L662 637 L652 584 L652 677 L648 708 L367 702 L371 666 L364 660 L386 500 L397 408 Q382 383 397 356Z',
+  },
 };
 
-// Crop 2:3 tiap seri dari foto katalog resmi Canio (left, top, width, height dalam piksel sumber).
-// PENTING: pemetaan nama seri <-> foto adalah usulan tata letak; konfirmasi ke Canio sebelum tayang.
-const SERIES = [
-  { slug: 'almira', file: src.lace, box: [205, 180, 630, 945] },
-  { slug: 'kirana', file: src.didi, box: [342, 130, 340, 510] },
-  { slug: 'amara', file: src.ailza, box: [140, 95, 367, 550] },
-  { slug: 'rosalyn', file: src.didi, box: [684, 514, 340, 510] },
-  { slug: 'naura-heritage', file: src.celestia, box: [476, 150, 293, 440] },
-  { slug: 'tanaya', file: src.didi, box: [684, 0, 340, 510] },
-  { slug: 'adelia', file: src.celestia, box: [323, 150, 293, 440] },
-];
-
-async function series() {
-  await mkdir(path.join(OUT, 'series'), { recursive: true });
-  for (const s of SERIES) {
-    const [left, top, width, height] = s.box;
-    const base = sharp(s.file).extract({ left, top, width, height });
-    for (const [w, h, suffix, q] of [[720, 1080, '', 82], [480, 720, '-480', 80]]) {
-      await base
-        .clone()
-        .resize(w, h, { kernel: 'lanczos3', fit: 'cover' })
-        .sharpen({ sigma: 0.7, m1: 0.6, m2: 1.4 })
-        .webp({ quality: q, effort: 6, smartSubsample: true })
-        .toFile(path.join(OUT, 'series', `${s.slug}${suffix}.webp`));
-    }
-    console.log('series', s.slug);
-  }
+async function portrait({key, height, d, detail}) {
+  const src = input(key);
+  const size = await src.metadata();
+  const mask = svg(size.width, size.height, `<path fill="white" d="${d}"/>`);
+  const clipped = await src.ensureAlpha().composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
+  const item = await sharp(clipped).trim({ threshold: 1 }).resize({ height }).png().toBuffer({ resolveWithObject: true });
+  const top = detail ? 50 : Math.round((1080 - height) / 2);
+  const left = Math.round((720 - item.info.width) / 2);
+  const paper = svg(720, 1080, `<defs><linearGradient id="p" x2=".7" y2="1">
+    <stop stop-color="#f8f0e3"/><stop offset=".6" stop-color="#ebdcc7"/><stop offset="1" stop-color="#dbc5ae"/>
+    </linearGradient></defs><rect width="720" height="1080" fill="url(#p)"/>`);
+  const shade = await sharp(item.data).linear([0,0,0,0.23],[68,40,22,0]).png().toBuffer();
+  const shadow = await sharp({ create: {width:720, height:1080, channels:4, background:'#0000'} })
+    .composite([{input:shade,top:top+18,left:left+8}]).png().toBuffer();
+  return sharp(paper).composite([{input:await sharp(shadow).blur(18).png().toBuffer()},{input:item.data,top,left}]).png().toBuffer();
 }
 
-// Logo resmi = emas di atas hitam pekat (tanpa alpha). Alpha matte dari kanal maksimum,
-// warna di-unpremultiply terhadap latar hitam supaya tepi anti-alias tetap emas.
-async function logo() {
-  await mkdir(path.join(OUT, 'brand'), { recursive: true });
-  const { data, info } = await sharp(src.logo).raw().toBuffer({ resolveWithObject: true });
-  const { width: W, height: H, channels: C } = info;
-  const rgba = Buffer.alloc(W * H * 4);
-  const rowHas = new Uint8Array(H);
-  for (let i = 0; i < W * H; i++) {
-    const r = data[i * C], g = data[i * C + 1], b = data[i * C + 2];
-    const m = Math.max(r, g, b);
-    let a = (m - 6) / (168 - 6);
-    a = a < 0 ? 0 : a > 1 ? 1 : a;
-    const k = a > 0.001 ? 1 / a : 0;
-    rgba[i * 4] = Math.min(255, Math.round(r * k));
-    rgba[i * 4 + 1] = Math.min(255, Math.round(g * k));
-    rgba[i * 4 + 2] = Math.min(255, Math.round(b * k));
-    rgba[i * 4 + 3] = Math.round(a * 255);
-    if (a > 0.2) rowHas[(i / W) | 0] = 1;
+async function savePair(dir, name, buffer, widths) {
+  for (const [i,w] of widths.entries()) {
+    const dest = path.join('public/assets', dir, name + (i ? '-' + w : '') + '.webp');
+    await sharp(buffer).resize(w).webp({ quality: i ? 83 : 87, effort: 6, smartSubsample: true }).toFile(dest);
   }
-  // Cari celah horizontal antara monogram CN dan wordmark CANIO.
-  const rows = [];
-  let inRun = false, start = 0;
-  for (let y = 0; y < H; y++) {
-    if (rowHas[y] && !inRun) { inRun = true; start = y; }
-    if (!rowHas[y] && inRun) { inRun = false; rows.push([start, y - 1]); }
-  }
-  console.log('logo row runs', rows);
-  const img = sharp(rgba, { raw: { width: W, height: H, channels: 4 } });
-  const full = await img.clone().png().toBuffer().then((b) => sharp(b).trim({ threshold: 1 }).png().toBuffer({ resolveWithObject: true }));
-  await sharp(full.data).resize(1000).webp({ quality: 90, alphaQuality: 95, effort: 6 })
-    .toFile(path.join(OUT, 'brand', 'canio-logo-gold.webp'));
-  // Monogram CN saja = run pertama (paling tinggi).
-  const [m0, m1] = rows.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))[0];
-  const mark = await sharp(await img.clone().png().toBuffer()).extract({ left: 0, top: m0, width: W, height: m1 - m0 + 1 })
-    .png().toBuffer();
-  const markTrim = await sharp(mark).trim({ threshold: 1 }).png().toBuffer();
-  await sharp(markTrim).resize(512, 512, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .webp({ quality: 90, alphaQuality: 95, effort: 6 }).toFile(path.join(OUT, 'brand', 'canio-mark-gold.webp'));
-  // Apple touch icon: monogram emas di atas espresso (#3F342D).
-  const markSmall = await sharp(markTrim).resize(124, 124, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
-  await sharp({ create: { width: 180, height: 180, channels: 4, background: '#3F342D' } })
-    .composite([{ input: markSmall, gravity: 'center' }]).png()
-    .toFile(path.resolve('public/apple-touch-icon.png'));
-  console.log('logo done');
+}
+const crop = (key, left, top, width, height) => input(key).extract({ left, top, width, height }).png().toBuffer();
+for (const dir of ['series','atelier']) await mkdir(path.join('public/assets',dir),{recursive:true});
+
+const crops = {
+  aurelia: ['aurelia', 263, 321, 544, 816],
+  naura: ['naura', 648, 882, 298, 447],
+};
+for (const {id} of SERIES) {
+  const photo = clips[id] ? await portrait(clips[id]) : await crop(...crops[id]);
+  await savePair('series', id, photo, [720,480]);
 }
 
-async function atelier() {
-  await mkdir(path.join(OUT, 'atelier'), { recursive: true });
-  for (const [key, name] of [['interior', 'boutique-interior'], ['rack', 'garment-rack'], ['editorial', 'editorial-rack']]) {
-    for (const [w, suffix] of [[960, ''], [560, '-560']]) {
-      await sharp(src[key]).resize(w).webp({ quality: 78, effort: 6 })
-        .toFile(path.join(OUT, 'atelier', `${name}${suffix}.webp`));
-    }
-  }
-  console.log('atelier done');
-}
+await savePair('atelier','tanaya-trio',await crop('trio',0,305,940,752),[940,560]);
+await savePair('atelier','aurelia-hanger',await crop('aurelia',107,326,870,396),[870,560]);
+await savePair('atelier','signature-fold',await crop('signature',16,279,1036,440),[1036,560]);
 
-await series();
-await logo();
-await atelier();
+// Shared link images use the same product-only pictures as the gallery.
+const logo = await sharp('public/assets/brand/canio-logo-gold.webp').resize(274).png().toBuffer({resolveWithObject:true});
+const images = [{input:logo.data,left:40,top:Math.round((630-logo.info.height)/2)}];
+for (const [i,id] of ['tanaya-sage','tanaya-midnight','tanaya-rose'].entries()) {
+  const image = await sharp('public/assets/series/'+id+'.webp').resize(260,390).png().toBuffer();
+  images.push({input:image,left:354+i*270,top:120});
+}
+const banner = sharp({create:{width:1200,height:630,channels:3,background:'#392d25'}}).composite(images);
+await banner.clone().jpeg({quality:90,mozjpeg:true}).toFile('public/og-image.jpg');
+await banner.png({compressionLevel:9}).toFile('public/preview.png');

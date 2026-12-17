@@ -6,20 +6,20 @@ import { STEPS, FAQ } from '../data/content.js';
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const altFor = (s) => `${s.name}, warna ${s.colors.map((c) => c.name).join(' dan ')}: ${s.silhouette}`;
+const altFor = (s) => `${s.name}. ${s.silhouette}`;
 
 export function heroChips() {
   return SERIES.map(
     (s, i) =>
       `<button class="chip" type="button" data-index="${i}" aria-pressed="${i === 0}">` +
-      `<span class="chip__dot" style="--sw:${s.colors[0].hex}"></span>${esc(s.name.replace(' Series', ''))}</button>`,
+      `<span class="chip__dot" style="--sw:${s.colors[0].hex}"></span>${esc(s.label)}</button>`,
   ).join('');
 }
 
 export function seriesNav() {
   return SERIES.map(
     (s) =>
-      `<a class="snav__link" href="#seri-${s.id}"><span>${s.index}</span>${esc(s.name.replace(' Series', ''))}</a>`,
+      `<a class="snav__link" href="#seri-${s.id}"><span>${s.index}</span>${esc(s.label)}</a>`,
   ).join('');
 }
 
@@ -40,7 +40,7 @@ export function seriesCards() {
         <figure class="card__media">
           <img src="${s.img480}" srcset="${s.img480} 480w, ${s.img} 720w"
             sizes="(min-width: 1100px) 22vw, (min-width: 720px) 30vw, 46vw"
-            width="480" height="720" loading="lazy" decoding="async" crossorigin="anonymous" alt="${esc(altFor(s))}">
+            width="480" height="720" fetchpriority="low" decoding="async" crossorigin="anonymous" alt="${esc(altFor(s))}">
           <span class="card__index">${s.index}</span>
           <button class="card__stage" type="button" data-index="${i}" aria-label="Lihat ${esc(s.name)} di panggung 3D">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14.3-4.9M20 12a8 8 0 0 1-14.3 4.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.6 3.6v3.8h-3.8M5.4 20.4v-3.8h3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -52,7 +52,7 @@ export function seriesCards() {
           <dl class="card__specs">
             <div><dt>Kain</dt><dd>${esc(s.fabric)}</dd></div>
             <div><dt>Warna di foto</dt><dd>${swatches(s)}</dd></div>
-            <div class="card__pack"><dt>Isi seri</dt><dd>Rincian di price list admin</dd></div>
+            <div class="card__pack"><dt>Isi seri</dt><dd>Rincian di daftar harga grosir</dd></div>
           </dl>
           <a class="btn btn--dark btn--block card__cta" href="${esc(waLink(seriesMessage(s)))}" target="_blank" rel="noopener"
             data-wa="${s.id}">Tanya Harga Grosir<span class="sr-only"> ${esc(s.name)} via WhatsApp</span></a>
@@ -63,8 +63,8 @@ export function seriesCards() {
       <article class="card card--more reveal">
         <img class="card__mark" src="/assets/brand/canio-mark-gold.webp" width="96" height="96" alt="" loading="lazy">
         <h3 class="card__name">Butuh seri lain atau warna terbaru?</h3>
-        <p class="card__line">Stok warna berubah cepat. Admin bisa mengirim katalog yang sedang tersedia hari ini.</p>
-        <a class="btn btn--gold btn--block" href="${esc(waLink(GENERAL_MESSAGE))}" target="_blank" rel="noopener">Minta Katalog Terbaru</a>
+        <p class="card__line">Hubungi admin untuk pilihan warna dan stok hari ini.</p>
+        <a class="btn btn--gold btn--block" href="${esc(waLink(GENERAL_MESSAGE))}" target="_blank" rel="noopener">Minta Katalog</a>
       </article>`;
   return cards + more;
 }
@@ -104,10 +104,10 @@ export function jsonLd() {
     name: SITE.name,
     alternateName: 'Canio',
     description:
-      'Lookbook katalog grosir busana muslimah Canio Boutique dari Sukabumi untuk pemilik toko dan distributor di luar kota. Pemesanan dan price list melalui WhatsApp admin.',
+      'Koleksi grosir Canio Boutique dari Sukabumi. Temukan gamis Tanaya dan Naura Heritage, atasan Aurelia, serta palet Signature. Hubungi admin via WhatsApp untuk harga dan stok.',
     url: `${SITE.url}/`,
     logo: abs('/assets/brand/canio-logo-gold.webp'),
-    image: [abs('/og-image.jpg'), ...SERIES.map((s) => abs(s.img))],
+    image: [abs('/og-image.jpg?v=tanaya'), ...SERIES.map((s) => abs(s.img))],
     telephone: `+${SITE.waNumber}`,
     address: {
       '@type': 'PostalAddress',
@@ -127,7 +127,7 @@ export function jsonLd() {
     },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'Katalog Grosir 7 Seri Canio',
+      name: 'Katalog Grosir Canio',
       itemListElement: SERIES.map((s, i) => ({
         '@type': 'Offer',
         position: i + 1,
@@ -158,10 +158,10 @@ export function jsonLd() {
     '@type': 'WebPage',
     '@id': `${SITE.url}/#webpage`,
     url: `${SITE.url}/`,
-    name: 'Koleksi Grosir Canio — Lookbook 7 Seri Busana Muslimah',
+    name: 'Koleksi Grosir Canio — Gamis dan Atasan Muslimah',
     isPartOf: { '@id': `${SITE.url}/#website` },
     about: { '@id': `${SITE.url}/#store` },
-    primaryImageOfPage: abs('/og-image.jpg'),
+    primaryImageOfPage: abs('/og-image.jpg?v=tanaya'),
     inLanguage: 'id-ID',
   };
   const faqPage = {

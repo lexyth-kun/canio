@@ -22,7 +22,7 @@ export const STEPS = [
 export const FAQ = [
   {
     q: 'Apa yang dimaksud dengan “satu seri”?',
-    a: 'Satu seri adalah satu paket berisi model yang sama dalam beberapa warna atau ukuran. Isi paket bisa berbeda antarmodel, jadi rinciannya selalu tercantum di price list dari admin.',
+    a: 'Satu seri berisi busana dengan desain yang sama dalam beberapa warna atau ukuran. Minta daftar harga grosir untuk melihat isi setiap paket.',
   },
   {
     q: 'Bagaimana pengiriman ke luar kota?',

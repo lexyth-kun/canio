@@ -1,10 +1,5 @@
 // Sumber data tunggal untuk panggung 3D, grid katalog, form mitra, dan JSON-LD.
 // Modul ini murni data (tanpa API browser) agar bisa dipakai juga saat build (vite.config.js).
-//
-// CATATAN KONTEN: foto tiap seri adalah crop dari foto katalog resmi Canio
-// (Midnight Lace, Didi Maxi Set, Ailza Set, Celestia). Pemetaan nama seri <-> foto
-// adalah usulan tata letak dan perlu dikonfirmasi Canio. Deskripsi kain ditulis dari
-// apa yang terlihat di foto; komposisi kain, isi seri, dan harga dikonfirmasi admin.
 
 export const SITE = {
   url: 'https://canio.biz.id',
@@ -17,86 +12,64 @@ export const SITE = {
 };
 
 export const PACK_NOTE =
-  'Satu model dalam beberapa warna atau ukuran. Jumlah isi per seri tercantum di price list dari admin.';
+  'Pilihan warna, ukuran, dan jumlah per paket tersedia di daftar harga grosir.';
 
 export const SERIES = [
   {
-    id: 'almira',
-    name: 'Almira Series',
-    silhouette: "Set khimar syar'i dengan rok lebar yang jatuh menyapu lantai.",
-    fabric: 'Hitam pekat dengan renda bermotif di sepanjang tepi bawah rok.',
-    modest: 'Khimar panjang menutup dada hingga lengan; potongan longgar, tidak membentuk badan.',
-    colors: [{ name: 'Midnight Black', hex: '#1E1C1E' }],
-    source: 'Canio_Catalog_Midnight_Lace_Official.jpg',
-    // Titik callout pada panel (u kiri->kanan, v bawah->atas)
-    anchors: { fabric: [0.42, 0.21], modest: [0.52, 0.58], pack: [0.8, 0.34] },
+    id: 'tanaya-sage', name: 'Tanaya Ivory Sage', label: 'Ivory Sage',
+    silhouette: 'Gamis berkerah tegak dengan rok lebar dan panel hijau lembut.',
+    fabric: 'Sulur dan bunga merah muda di atas dasar hijau sage dan gading.',
+    modest: 'Lengan panjang dengan manset bermotif senada.',
+    colors: [{ name: 'Ivory Sage', hex: '#AAA085' }],
+    anchors: { fabric: [0.43, 0.27], modest: [0.72, 0.53], pack: [0.56, 0.14] },
   },
   {
-    id: 'kirana',
-    name: 'Kirana Series',
-    silhouette: 'Gamis A-line dengan outer panjang dan kerah berdiri.',
-    fabric: 'Permukaan satin berkilau dengan motif tercetak; outer tipis menjuntai di kedua sisi.',
-    modest: 'Kerah berdiri tertutup, lengan panjang bermanset, panjang hingga mata kaki.',
-    colors: [{ name: 'Dusty Blue', hex: '#6F8798' }],
-    source: 'Canio_Catalog_Didi_Maxi_Set.jpg',
-    anchors: { fabric: [0.62, 0.18], modest: [0.5, 0.7], pack: [0.24, 0.42] },
+    id: 'tanaya-midnight', name: 'Tanaya Midnight Olive', label: 'Midnight Olive',
+    silhouette: 'Detail gamis gelap dengan kerah tegak dan lengan bervolume.',
+    fabric: 'Bunga merah muda dan sulur pucat membingkai panel tengah.',
+    modest: 'Manset hitam beraksen bunga kecil.',
+    colors: [{ name: 'Midnight Olive', hex: '#48392A' }],
+    anchors: { fabric: [0.29, 0.54], modest: [0.83, 0.3], pack: [0.52, 0.14] },
   },
   {
-    id: 'amara',
-    name: 'Amara Series',
-    silhouette: 'Gamis dengan rok bertingkat dan panel tengah polos.',
-    fabric: 'Motif garis multiwarna di atas dasar hijau zaitun.',
-    modest: 'Lengan panjang dengan karet di pergelangan; rok menutup hingga mata kaki.',
-    colors: [
-      { name: 'Olive', hex: '#6B6F47' },
-      { name: 'Brick', hex: '#A2553A' },
-      { name: 'Cream', hex: '#E7DECB' },
-    ],
-    source: 'Canio_Catalog_Ailza_Set_Official.jpg',
-    anchors: { fabric: [0.6, 0.2], modest: [0.4, 0.62], pack: [0.74, 0.44] },
+    id: 'aurelia', name: 'Aurelia Series', label: 'Aurelia',
+    silhouette: 'Atasan berlapis dengan kelim panjang di bagian dalam.',
+    fabric: 'Motif bunga halus berpadu dengan garis vertikal.',
+    modest: 'Kerah bulat dan lengan panjang dengan manset lurus.',
+    colors: [{name:'Biru abu',hex:'#727988'}, {name:'Merah muda',hex:'#DABFBA'}, {name:'Krem',hex:'#DBCEB8'}],
+    anchors: { fabric: [0.54, 0.48], modest: [0.23, 0.23], pack: [0.65, 0.16] },
   },
   {
-    id: 'rosalyn',
-    name: 'Rosalyn Series',
-    silhouette: 'Gamis A-line dengan outer transparan yang mengembang saat bergerak.',
-    fabric: 'Satin lembut warna mauve dengan motif tercetak senada.',
-    modest: 'Kerah berdiri, lengan panjang bervolume, panjang hingga mata kaki.',
-    colors: [{ name: 'Mauve', hex: '#B596A4' }],
-    source: 'Canio_Catalog_Didi_Maxi_Set.jpg',
-    anchors: { fabric: [0.72, 0.3], modest: [0.46, 0.74], pack: [0.36, 0.22] },
+    id: 'tanaya-rose', name: 'Tanaya Blush Rose', label: 'Blush Rose',
+    silhouette: 'Gamis merah muda dengan rok melebar dan aksen mawar.',
+    fabric: 'Dua jalur bunga memanjang hingga kelim.',
+    modest: 'Kerah tegak dan lengan berkerut di atas manset.',
+    colors: [{ name: 'Blush Rose', hex: '#D8A599' }],
+    anchors: { fabric: [0.4, 0.3], modest: [0.73, 0.57], pack: [0.52, 0.18] },
   },
   {
-    id: 'naura-heritage',
-    name: 'Naura Heritage',
-    silhouette: 'Gamis A-line dengan panel tengah bertekstur dan lengan balon.',
-    fabric: 'Dasar hitam dengan motif floral merah muda dan emas di sepanjang badan.',
-    modest: 'Kerah tinggi tertutup dan manset berkaret di pergelangan.',
-    colors: [
-      { name: 'Midnight Black', hex: '#201E1D' },
-      { name: 'Rose Gold', hex: '#C49A86' },
-    ],
-    source: 'Canio_Banner_Celestia_5Colours_Shopee.jpg',
-    anchors: { fabric: [0.36, 0.3], modest: [0.47, 0.76], pack: [0.5, 0.1] },
+    id: 'naura', name: 'Naura Heritage', label: 'Naura',
+    silhouette: 'Gamis panjang dengan ornamen simetris dan motif di tepi rok.',
+    fabric: 'Rangkaian bunga kecil mengikuti garis tengah gamis.',
+    modest: 'Kerah tinggi berpola dan lengan panjang.',
+    colors: [{name:'Sage',hex:'#9E9B87'}, {name:'Beige',hex:'#CBA482'}, {name:'Emas',hex:'#B48147'}],
+    anchors: { fabric: [0.45, 0.23], modest: [0.52, 0.82], pack: [0.77, 0.37] },
   },
   {
-    id: 'tanaya',
-    name: 'Tanaya Series',
-    silhouette: 'Gamis panjang dengan outer berpotongan lurus dan aksen lipit di lengan.',
-    fabric: 'Satin abu arang dengan motif paisley tercetak.',
-    modest: 'Kerah berdiri, kancing depan tertutup, panjang hingga mata kaki.',
-    colors: [{ name: 'Charcoal', hex: '#5A5C62' }],
-    source: 'Canio_Catalog_Didi_Maxi_Set.jpg',
-    anchors: { fabric: [0.6, 0.26], modest: [0.5, 0.74], pack: [0.3, 0.4] },
+    id: 'tanaya-mocha', name: 'Tanaya Mocha Luxe', label: 'Mocha Luxe',
+    silhouette: 'Detail gamis cokelat muda dengan garis biru keabu-abuan.',
+    fabric: 'Sulur biru dan bunga krem mengapit motif geometris.',
+    modest: 'Manset lebar dengan kancing kecil di sisi luar.',
+    colors: [{ name: 'Mocha Luxe', hex: '#AD8B70' }],
+    anchors: { fabric: [0.33, 0.55], modest: [0.83, 0.22], pack: [0.46, 0.19] },
   },
   {
-    id: 'adelia',
-    name: 'Adelia Series',
-    silhouette: 'Gamis A-line dengan panel dada berlipit dan lengan balon.',
-    fabric: 'Krem lembut dengan motif floral abu kehijauan di sepanjang badan.',
-    modest: 'Kerah tinggi, lengan panjang bermanset, potongan longgar dari bahu.',
-    colors: [{ name: 'Soft Cream', hex: '#E6D9C0' }],
-    source: 'Canio_Banner_Celestia_5Colours_Shopee.jpg',
-    anchors: { fabric: [0.4, 0.24], modest: [0.5, 0.74], pack: [0.72, 0.4] },
+    id: 'signature-plum', name: 'Signature Plum Maroon', label: 'Signature',
+    silhouette: 'Busana lipat warna plum beraksen monogram Canio.',
+    fabric: 'Bunga kecil menghiasi sisi panel bermotif lengkung.',
+    modest: 'Tepi bergaris tipis dan aksen bulat berwarna emas.',
+    colors: [{ name: 'Plum Maroon', hex: '#51353B' }],
+    anchors: { fabric: [0.42, 0.32], modest: [0.74, 0.54], pack: [0.56, 0.2] },
   },
 ].map((s, i) => ({
   ...s,
@@ -119,6 +92,6 @@ export function seriesMessage(s) {
 }
 
 export const GENERAL_MESSAGE = [
-  'Halo Admin Canio, saya ingin meminta katalog dan price list grosir terbaru',
+  'Halo Admin Canio, saya ingin meminta katalog dan daftar harga grosir terbaru',
   '(dari lookbook canio.biz.id). Terima kasih.',
 ].join('\n');
