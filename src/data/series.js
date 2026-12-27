@@ -19,8 +19,11 @@ const MIN_3 = 'Pesanan grosir minimal 3 pcs / 3 warna. Ukuran dan harga ada di d
 const ANCHORS = {
   gamis: { fabric: [0.44, 0.42], modest: [0.66, 0.55], pack: [0.58, 0.16] },
   atasan: { fabric: [0.42, 0.6], modest: [0.7, 0.32], pack: [0.57, 0.24] },
-  torso: { fabric: [0.4, 0.72], modest: [0.56, 0.84], pack: [0.54, 0.45] },
 };
+
+// Gambar yang pernah diganti memakai nomor versi, karena /assets disimpan browser 30 hari.
+const GANTI = new Set(['kirana-dusty-blue', 'naraya', 'canio-lumiere', 'organza-plum', 'organza-cokelat', 'organza-hitam']);
+const versi = (id) => (GANTI.has(id) ? '?v=2' : '');
 
 // Satu entri = satu seri. Tiap warna punya gambar manekin dan tekstur kain dengan id yang sama
 // di /assets/maneken dan /assets/kain. Nama warna mengikuti poster Canio; `deskriptif: true`
@@ -96,7 +99,7 @@ export const SERIES = [
     items: [
       { id: 'kirana-warm-brown', label: 'Warm Brown', hex: '#9A5F43' },
       { id: 'kirana-deep-olive', label: 'Deep Olive', hex: '#4C4C36' },
-      { id: 'kirana-dusty-blue', label: 'Dusty Blue', hex: '#7D8296', kind: 'torso' },
+      { id: 'kirana-dusty-blue', label: 'Dusty Blue', hex: '#7D8296' },
     ],
   },
   {
@@ -107,21 +110,21 @@ export const SERIES = [
     items: [{ id: 'marbella-persian-green', label: 'Persian Green', hex: '#40595A' }],
   },
   {
-    id: 'naraya', name: 'Naraya Series', kind: 'torso', deskriptif: true,
+    id: 'naraya', name: 'Naraya Series', kind: 'gamis', deskriptif: true,
     silhouette: 'Gamis motif medali dengan outer tipis berenda di sepanjang bukaan.',
     fabric: 'Medali bunga simetris di atas dasar gading.',
     modest: 'Lengan lebar dengan manset bermotif gelap.',
     items: [{ id: 'naraya', label: 'Gading', hex: '#DCCDB4' }],
   },
   {
-    id: 'lumiere', name: 'Lumière Series', kind: 'torso', deskriptif: true,
+    id: 'lumiere', name: 'Lumière Series', kind: 'gamis', deskriptif: true,
     silhouette: 'Busana satin dua warna dengan lapisan pendek di bahu dan dada.',
     fabric: 'Satin mengilap berpanel abu gelap dengan sulaman bunga di tepinya.',
     modest: 'Kerah tinggi dan lengan berlapis dua.',
     items: [{ id: 'canio-lumiere', label: 'Abu mauve', hex: '#75686B' }],
   },
   {
-    id: 'organza', name: 'Marbella Organza', kind: 'torso', deskriptif: true,
+    id: 'organza', name: 'Marbella Organza', kind: 'gamis', deskriptif: true,
     silhouette: 'Bagian dalam Marbella dengan outer organza bermotif.',
     fabric: 'Organza tembus pandang di atas motif bunga dan renda.',
     modest: 'Lengan longgar bermotif renda.',
@@ -138,8 +141,8 @@ export const SERIES = [
   items: s.items.map((v) => ({
     ...v,
     anchors: ANCHORS[v.kind || s.kind],
-    img: `/assets/maneken/${v.id}.webp`,
-    img480: `/assets/maneken/${v.id}-400.webp`,
+    img: `/assets/maneken/${v.id}.webp${versi(v.id)}`,
+    img480: `/assets/maneken/${v.id}-400.webp${versi(v.id)}`,
     kain: `/assets/kain/${v.id}.webp`,
   })),
 }));
