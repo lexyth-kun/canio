@@ -7,7 +7,7 @@ export const SITE = {
   city: 'Sukabumi',
   region: 'Jawa Barat',
   instagram: 'canioboutique',
-  waNumber: '27748304118',
+  waNumber: '628112110144',
   waDisplay: 'Hubungi Admin',
 };
 
