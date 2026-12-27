@@ -6,8 +6,9 @@ import './styles/main.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { SERIES, waLink, seriesMessage, GENERAL_MESSAGE } from './data/series.js';
+import { SERIES, CATALOG, waLink, seriesMessage, GENERAL_MESSAGE } from './data/series.js';
 import { Stage } from './stage/Stage.js';
+import { Kain } from './stage/Kain.js';
 import { Callouts } from './ui/callouts.js';
 import { initMitraForm } from './ui/form.js';
 
@@ -29,6 +30,7 @@ const stored = (() => {
 })();
 let motionOn = stored ? stored === 'on' : !reduceMq.matches;
 let lenis = null;
+let kain = null;
 
 function createLenis() {
   if (lenis) return;
@@ -43,6 +45,7 @@ function applyMotion(on, persist = false) {
   motionOn = on;
   root.classList.toggle('motion-off', !on);
   stage?.setMotion(on);
+  if (kain) kain.motion = on;
   toggleBtn.setAttribute('aria-pressed', String(!on));
   toggleBtn.querySelector('.motion-toggle__label').textContent = on ? 'Jeda gerak' : 'Putar gerak';
   toggleBtn.setAttribute('aria-label', on ? 'Jeda animasi dan gerak latar' : 'Putar kembali animasi');
@@ -64,12 +67,14 @@ toggleBtn.addEventListener('click', () => applyMotion(!motionOn, true));
 // ------------------------------------------------------------------ panggung 3D
 const stageEl = $('[data-stage]');
 const canvas = $('[data-canvas]');
-let stage = new Stage({ canvas, container: stageEl, series: SERIES });
+const N = SERIES.length;
+const ring = SERIES.map((g) => ({ id: g.id, img: g.items[0].img }));
+let stage = new Stage({ canvas, container: stageEl, series: ring });
 if (!stage.init()) {
   stage = null;
   root.classList.add('no-webgl');
   const fb = $('[data-fallback]');
-  const img = Object.assign(document.createElement('img'), { width: 720, height: 1080, alt: '', crossOrigin: 'anonymous' });
+  const img = Object.assign(document.createElement('img'), { width: 800, height: 1240, alt: '', crossOrigin: 'anonymous' });
   img.dataset.fallbackImg = '';
   fb.appendChild(img);
   fb.hidden = false;
@@ -88,34 +93,95 @@ const els = {
   bdIndex: $('[data-bd-index]'),
   bdName: $('[data-bd-name]'),
   bdSub: $('[data-bd-sub]'),
+  bdColors: $('[data-bd-colors]'),
+  bdColorsLabel: $('[data-bd-colors-label]'),
   bdFabric: $('[data-bd-fabric]'),
   bdModest: $('[data-bd-modest]'),
+  bdPack: $('[data-bd-pack]'),
   fallbackImg: $('[data-fallback-img]'),
   waFloat: $('[data-wa-float]'),
   plinth: $('[data-plinth-label]'),
   breakdown: $('[data-breakdown]'),
 };
 let active = 0;
+const variant = SERIES.map(() => 0); // warna terpilih tiap seri
 
-function renderActive(i, announce = true) {
-  active = i;
-  const s = SERIES[i];
-  const idx = `${s.index} / ${String(SERIES.length).padStart(2, '0')}`;
-  els.index.textContent = idx;
-  els.name.textContent = s.name;
-  els.wa.href = waLink(seriesMessage(s));
-  els.wa.setAttribute('aria-label', `Tanya harga grosir ${s.name} lewat WhatsApp`);
-  els.waFloat.href = waLink(seriesMessage(s));
-  els.bdIndex.textContent = idx;
-  els.bdName.textContent = s.name;
-  els.bdSub.textContent = s.silhouette;
-  els.bdFabric.textContent = s.fabric;
-  els.bdModest.textContent = s.modest;
+function colorDot(hex) {
+  const dot = document.createElement('span');
+  dot.className = 'swatch';
+  dot.style.setProperty('--sw', hex);
+  dot.setAttribute('aria-hidden', 'true');
+  return dot;
+}
+
+function colorButtons(el, items, current, pick) {
+  if (items.length === 1) {
+    const t = document.createElement('span');
+    t.className = 'color color--static';
+    t.append(colorDot(items[0].hex), items[0].label);
+    el.replaceChildren(t);
+    return;
+  }
+  el.replaceChildren(
+    ...items.map((v, k) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'color';
+      b.setAttribute('aria-pressed', String(k === current));
+      b.append(colorDot(v.hex), v.label);
+      b.addEventListener('click', () => pick(k));
+      return b;
+    }),
+  );
+}
+function centerIn(rail, b) {
+  if (b && rail.scrollWidth > rail.clientWidth) {
+    rail.scrollTo({ left: b.offsetLeft - (rail.clientWidth - b.offsetWidth) / 2, behavior: motionOn ? 'smooth' : 'auto' });
+  }
+}
+function renderColors(g) {
+  els.bdColorsLabel.textContent = g.items.length > 1 ? 'Pilih warna' : 'Warna';
+  colorButtons(els.bdColors, g.items, variant[active], pickColor);
+}
+
+// Isi bagian detail mengikuti warna yang dipilih.
+function renderDetail() {
+  const g = SERIES[active];
+  const s = g.items[variant[active]];
+  els.waFloat.href = waLink(seriesMessage(g, variant[active] ? s.label : ''));
+  els.bdSub.textContent = g.silhouette;
+  els.bdFabric.textContent = g.fabric;
+  els.bdModest.textContent = g.modest;
+  els.bdPack.textContent = g.pack;
   callouts.setAnchors(s.anchors);
   if (!stage && els.fallbackImg) {
     els.fallbackImg.src = s.img;
-    els.fallbackImg.alt = `${s.name}: ${s.silhouette}`;
+    els.fallbackImg.alt = `${g.name} warna ${s.label} pada manekin`;
   }
+  [...els.bdColors.querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-pressed', String(k === variant[active])));
+}
+
+function pickColor(k, announce = true) {
+  variant[active] = k;
+  const s = SERIES[active].items[k];
+  stage?.setImage(SERIES[active].id, s.img);
+  renderDetail();
+  centerIn(els.bdColors, els.bdColors.children[k]);
+  if (announce) els.live.textContent = `Warna ${s.label} dipilih.`;
+}
+
+function renderActive(i, announce = true) {
+  active = i;
+  const g = SERIES[i];
+  const idx = `${g.index} / ${String(N).padStart(2, '0')}`;
+  els.index.textContent = idx;
+  els.name.textContent = g.name;
+  els.wa.href = waLink(seriesMessage(g));
+  els.wa.setAttribute('aria-label', `Tanya harga grosir ${g.name} lewat WhatsApp`);
+  els.bdIndex.textContent = idx;
+  els.bdName.textContent = g.name;
+  renderColors(g);
+  renderDetail();
   chips.forEach((c, k) => c.setAttribute('aria-pressed', String(k === i)));
   const chip = chips[i];
   const rail = chip?.parentElement;
@@ -124,18 +190,23 @@ function renderActive(i, announce = true) {
     const left = rail.scrollLeft + delta - (rail.clientWidth - chip.offsetWidth) / 2;
     rail.scrollTo({ left, behavior: motionOn ? 'smooth' : 'auto' });
   }
-  if (announce) els.live.textContent = `Seri aktif: ${s.name}, ${i + 1} dari ${SERIES.length}.`;
+  if (announce) els.live.textContent = `Seri aktif: ${g.name}, ${i + 1} dari ${N}.`;
   if (motionOn) {
     gsap.fromTo([els.name, els.bdName], { autoAlpha: 0.2, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
   }
 }
 
 function go(i, source) {
-  const k = ((i % SERIES.length) + SERIES.length) % SERIES.length;
-  if (stage) stage.setActive(k, source);
+  const k = ((i % N) + N) % N;
+  if (stage) {
+    // Putar ke panel terdekat yang memuat seri itu.
+    let step = (((i - stage.active) % N) + N) % N;
+    if (step > N / 2) step -= N;
+    stage.setActive(stage.active + step, source);
+  }
   renderActive(k);
 }
-if (stage) stage.onActive = (k) => renderActive(k);
+if (stage) stage.onActive = (k) => renderActive(k % N);
 
 chips.forEach((c) => c.addEventListener('click', () => go(Number(c.dataset.index), 'chip')));
 $$('[data-prev]').forEach((b) => b.addEventListener('click', () => go(active - 1, 'arrow')));
@@ -240,19 +311,103 @@ $$('a[href^="#"]').forEach((a) =>
     else history.replaceState(null, '', ' ');
   }),
 );
-$$('.card__stage').forEach((b) =>
-  b.addEventListener('click', () => {
-    go(Number(b.dataset.index), 'card');
+const cardColor = CATALOG.map(() => 0);
+$$('.card[data-series]').forEach((card) => {
+  const i = Number(card.dataset.index);
+  const g = CATALOG[i];
+  const img = card.querySelector('.card__media img');
+  const wa = card.querySelector('.card__cta');
+  const btns = [...card.querySelectorAll('.swatch-btn')];
+  btns.forEach((b, k) =>
+    b.addEventListener('click', () => {
+      const v = g.items[k];
+      cardColor[i] = k;
+      btns.forEach((x, j) => x.setAttribute('aria-pressed', String(j === k)));
+      img.srcset = `${v.img480} 400w, ${v.img} 800w`;
+      img.src = v.img480;
+      img.alt = `${g.name} warna ${v.label} pada manekin`;
+      card.querySelector('[data-card-warna]').textContent = v.label;
+      wa.href = waLink(seriesMessage(g, v.label));
+    }),
+  );
+  card.querySelector('.card__stage')?.addEventListener('click', () => {
+    go(i, 'card');
+    pickColor(cardColor[i], false);
     scrollToTarget('#atelier');
-  }),
-);
+  });
+});
 
-// Tombol WA melayang: muncul setelah hero, sembunyi saat formulir mitra terlihat.
+// ------------------------------------------------------------------ gulungan kain
+const kEls = {
+  root: $('[data-kain]'),
+  canvas: $('[data-kain-canvas]'),
+  img: $('[data-kain-img]'),
+  index: $('[data-kain-index]'),
+  name: $('[data-kain-name]'),
+  warna: $('[data-kain-warna]'),
+  colors: $('[data-kain-colors]'),
+  live: $('[data-kain-live]'),
+};
+const kColor = SERIES.map(() => 0);
+let kActive = 0;
+kain = new Kain({ canvas: kEls.canvas, container: kEls.root, series: SERIES });
+if (kain.init()) {
+  kain.motion = motionOn;
+  // Baru dimuat dan digambar ketika bagian ini mendekati layar.
+  new IntersectionObserver(([en]) => (en.isIntersecting ? kain.start() : kain.stop()), { rootMargin: '10% 0px' }).observe(kEls.root);
+  kain.onActive = (i) => renderKain(i);
+} else {
+  kain = null;
+  kEls.canvas.hidden = true;
+  kEls.img.hidden = false;
+}
+function renderKain(i, announce = true) {
+  kActive = i;
+  const g = SERIES[i];
+  const v = g.items[kColor[i]];
+  kEls.index.textContent = `${g.index} / ${String(N).padStart(2, '0')}`;
+  kEls.name.textContent = g.name;
+  kEls.warna.textContent = v.label;
+  colorButtons(kEls.colors, g.items, kColor[i], (k) => {
+    kColor[i] = k;
+    kain?.setColor(i, g.items[k].kain);
+    renderKain(i);
+    kEls.colors.children[k]?.focus({ preventScroll: true });
+    centerIn(kEls.colors, kEls.colors.children[k]);
+  });
+  if (!kain) {
+    kEls.img.src = v.kain;
+    kEls.img.alt = `Motif kain ${g.name} warna ${v.label}`;
+  }
+  if (announce) kEls.live.textContent = `Kain ${g.name}, warna ${v.label}.`;
+}
+function goKain(i) {
+  const k = ((i % N) + N) % N;
+  if (kain) kain.go(k);
+  else renderKain(k);
+}
+renderKain(0, false);
+$('[data-kain-prev]').addEventListener('click', () => goKain(kActive - 1));
+$('[data-kain-next]').addEventListener('click', () => goKain(kActive + 1));
+
+// Motif yang dipilih langsung tercatat di formulir pesanan.
+$('[data-kain-pesan]').addEventListener('click', () => {
+  const g = SERIES[kActive];
+  const form = $('[data-mitra-form]');
+  form.querySelector(`[data-seri="${g.id}"]`).checked = true;
+  const note = form.elements.catatan;
+  const baris = `${g.name}: ${g.items[kColor[kActive]].label}`;
+  const isi = note.value.split('\n').filter((l) => l.trim() && l.trim() !== baris);
+  note.value = [...isi, baris].join('\n');
+  scrollToTarget('#mitra');
+});
+
+// Tombol WA melayang: muncul setelah hero, sembunyi sejak bagian kain karena di sana sudah ada tombol pesan.
 const waFloat = els.waFloat;
 ScrollTrigger.create({
   trigger: '#atelier',
   start: 'top+=40% top',
-  endTrigger: '#mitra',
+  endTrigger: '#kain',
   end: 'top 80%',
   onToggle: (self) => waFloat.classList.toggle('is-on', self.isActive),
 });

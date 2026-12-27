@@ -14,7 +14,8 @@ const smooth = (e0, e1, x) => {
 const damp = (a, b, lambda, dt) => a + (b - a) * (1 - Math.exp(-lambda * dt));
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-const PED_TOP = -PANEL.h / 2 - 0.27; // permukaan atas pedestal (dunia)
+const PED_TOP = -PANEL.h / 2 + 0.045; // permukaan atas pedestal: dudukan manekin berdiri di sini
+const STEP_DOWN = 0.46; // manekin yang tidak dipilih berdiri di lantai
 
 export class Stage {
   constructor({ canvas, container, series }) {
@@ -204,6 +205,7 @@ export class Stage {
     x.fillRect(0, 0, 256, 256);
     const aoTex = new THREE.CanvasTexture(c);
     aoTex.colorSpace = THREE.SRGBColorSpace;
+    this.aoTex = aoTex;
     const ao = new THREE.Mesh(
       new THREE.PlaneGeometry(3.4, 3.4),
       new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false, toneMapped: false }),
@@ -217,6 +219,8 @@ export class Stage {
 
   _ring() {
     const geo = createCurvedPanelGeometry(PANEL.w, PANEL.h, RING_R);
+    this._footGeo = new THREE.PlaneGeometry(1.15, 0.62);
+    this._footMat = new THREE.MeshBasicMaterial({ map: this.aoTex, transparent: true, depthWrite: false, toneMapped: false });
     const ring = (this.ring = new THREE.Group());
     ring.position.set(0, 0, -RING_R);
     this.scene.add(ring);
@@ -229,12 +233,19 @@ export class Stage {
       const mat = createPanelMaterial({ seed: i * 0.137 });
       const panel = new THREE.Mesh(geo, mat);
       panel.castShadow = true;
+      // Bayangan mengikuti siluet manekin, bukan kotak gambarnya.
+      const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5, side: THREE.DoubleSide });
+      panel.customDepthMaterial = depth;
+      const foot = new THREE.Mesh(this._footGeo, this._footMat.clone());
+      foot.rotation.x = -Math.PI / 2;
+      foot.position.y = -PANEL.h / 2 + 0.012;
+      anim.add(foot);
       panel.name = `panel-${s.id}`;
       anim.add(panel);
       slot.add(anim);
       pivot.add(slot);
       ring.add(pivot);
-      return { id: s.id, index: i, pivot, slot, anim, panel, mat, sel: i === 0 ? 1 : 0, loaded: 0, tex: null };
+      return { id: s.id, index: i, pivot, slot, anim, panel, mat, depth, foot, sel: i === 0 ? 1 : 0, loaded: 0, tex: null };
     });
   }
 
@@ -296,21 +307,46 @@ export class Stage {
   }
 
   _loadTextures() {
-    const loader = new THREE.TextureLoader();
-    const maxAniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     // Urutan muat: seri aktif lebih dulu, lalu tetangganya.
     const order = this.slots.map((s) => s.index).sort((a, b) => this._ringDist(a) - this._ringDist(b));
     order.forEach((i) => {
       const slot = this.slots[i];
-      loader.load(this.series[i].img, (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = maxAniso;
-        slot.mat.uniforms.uMap.value = tex;
-        slot.tex = tex;
-        slot.loadedTarget = 1;
-        this.renderer.initTexture(tex);
-      });
+      slot.want = this.series[i].img;
+      this._texture(slot.want).then((tex) => this._apply(slot, slot.want, tex), () => {});
     });
+  }
+
+  // Satu tekstur per foto, dipakai bersama oleh panel seri yang sama.
+  _texture(url) {
+    this._textures ??= new Map();
+    if (!this._textures.has(url)) {
+      const p = new THREE.TextureLoader().loadAsync(url).then((tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+        this.renderer.initTexture(tex);
+        return tex;
+      });
+      p.catch(() => this._textures.delete(url));
+      this._textures.set(url, p);
+    }
+    return this._textures.get(url);
+  }
+
+  _apply(slot, url, tex) {
+    if (slot.want !== url) return; // sudah diganti pilihan yang lebih baru
+    if (slot.tex && slot.tex !== tex && this.motion) slot.loaded = 0.35;
+    slot.depth.map = tex;
+    slot.depth.needsUpdate = true;
+    slot.mat.uniforms.uMap.value = tex;
+    slot.tex = tex;
+    slot.loadedTarget = 1;
+  }
+
+  // Ganti foto semua panel milik satu seri (pilihan warna di bagian detail).
+  setImage(id, url) {
+    const slots = this.slots.filter((s) => s.id === id);
+    slots.forEach((s) => (s.want = url));
+    this._texture(url).then((tex) => slots.forEach((s) => this._apply(s, url, tex)), () => {});
   }
 
   _ringDist(i) {
@@ -343,7 +379,8 @@ export class Stage {
       const now = performance.now();
       const dx = e.clientX - startX;
       moved = Math.max(moved, Math.abs(dx));
-      const k = (this.layout.mobile ? 3.2 : 2.4) / this.size.w;
+      // Satu usapan wajar di ponsel = satu seri.
+      const k = (this.layout.mobile ? 1.35 : 2) / this.size.w;
       this.ringTarget = startTarget + dx * k;
       const dt = Math.max(1, now - lastT);
       vel = damp(vel, ((e.clientX - lastX) * k) / dt, 12, dt / 1000);
@@ -354,7 +391,7 @@ export class Stage {
       if (!this.dragging) return;
       this.dragging = false;
       this.container.classList.remove('is-dragging');
-      const projected = this.ringTarget + clamp(vel * 220, -this.STEP * 1.5, this.STEP * 1.5);
+      const projected = this.ringTarget + clamp(vel * 220, -this.STEP * 0.7, this.STEP * 0.7);
       const idx = Math.round(-projected / this.STEP);
       this.ringTarget = -idx * this.STEP;
       const k = ((idx % this.N) + this.N) % this.N;
@@ -445,7 +482,7 @@ export class Stage {
       .addScaledVector(fwd, d)
       .addScaledVector(right, L.focusNdc.x * halfW)
       .addScaledVector(up, L.focusNdc.y * halfH);
-    const wob = this.motion ? Math.sin(this.time * 0.45) * 0.07 : 0;
+    const wob = this.motion ? Math.sin(this.time * 0.45) * 0.09 : 0;
     this._e.set(-0.05, L.tiltY + wob, 0.04);
     this._focusQuat.copy(cam.quaternion).multiply(this._q.setFromEuler(this._e));
   }
@@ -511,8 +548,7 @@ export class Stage {
       const others = focus * (1 - s.sel);
 
       // Pose dasar (melayang) -> pose fokus (maju ke kamera + miring).
-      const bob = this.motion ? Math.sin(this.time * 0.9 + s.index * 1.7) * 0.035 : 0;
-      const base = this._v.set(0, bob - (1 - introI) * 0.5, 0);
+      const base = this._v.set(0, -(1 - easeInOut(clamp(s.sel, 0, 1))) * STEP_DOWN - (1 - introI) * 0.35, 0);
       const local = s.slot.worldToLocal(this._focusPos.clone());
       s.anim.position.lerpVectors(base, local, w);
       const invSlot = s.slot.getWorldQuaternion(this._q2).invert();
@@ -524,7 +560,6 @@ export class Stage {
       const finalVis = THREE.MathUtils.lerp(vis, 1, w) * introI * (1 - others * 0.94) * (1 - st.exit);
       const u = s.mat.uniforms;
       u.uVis.value = finalVis;
-      u.uSel.value = s.sel;
       u.uDim.value = clamp((1 - vis) * 0.55 + others * 0.25, 0, 0.85) * (1 - w);
       u.uTime.value = this.time;
       u.uLoaded.value = s.loaded;
@@ -532,8 +567,9 @@ export class Stage {
       u.uLightDir.value.copy(this.key.position).normalize();
       // Hanya panel aktif yang membayang (panel samping tidak menghasilkan bidang gelap di lantai).
       s.panel.castShadow = s.sel > 0.5 && finalVis > 0.5;
-      s.mat.depthWrite = finalVis > 0.97;
-      s.panel.renderOrder = Math.round(finalVis * 10);
+      s.foot.material.opacity = finalVis * s.loaded * (1 - w) * 0.9;
+      s.panel.renderOrder = 2 + Math.round(finalVis * 10);
+      s.foot.renderOrder = 1;
       if (s.model) s.model.visible = finalVis > 0.05;
     }
 

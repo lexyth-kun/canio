@@ -47,6 +47,12 @@ export class Callouts {
       for (const it of this.items) it.label.style.opacity = '0';
       return;
     }
+    // Tanpa panggung 3D tidak ada titik untuk ditunjuk: cukup tampilkan keterangannya.
+    if (!this.stage) {
+      this.svg.style.visibility = 'hidden';
+      for (const it of this.items) it.label.style.opacity = smooth(0.3, 1, this.progress[it.key]).toFixed(3);
+      return;
+    }
     const mobile = this.stage.layout.mobile;
     const sr = this.svg.getBoundingClientRect();
     for (const it of this.items) {

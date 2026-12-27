@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Koleksi Grosir Canio — Gamis dan Atasan Muslimah | Canio Boutique</title>
-    <meta name="description" content="Gamis Tanaya dan Naura Heritage, atasan Aurelia, serta palet Signature dari Canio Boutique, Sukabumi. Tanya harga grosir, warna, dan stok melalui WhatsApp." />
+    <meta name="description" content="Sebelas koleksi grosir Canio Boutique, Sukabumi: Tanaya, Adelia, Naura, Celestia, Aurelia, Kirana, dan lainnya. Tanya harga, warna, dan stok lewat WhatsApp." />
     <link rel="canonical" href="https://canio.biz.id/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#FAF7F0" />
@@ -33,7 +33,7 @@
     <meta name="twitter:image" content="https://canio.biz.id/og-image.jpg?v=tanaya" />
     <meta name="twitter:image:alt" content="Gamis Tanaya Canio dalam warna Ivory Sage, Midnight Olive dan Blush Rose" />
 
-    <link rel="preload" as="image" type="image/webp" href="/assets/series/tanaya-sage.webp" fetchpriority="high" crossorigin="anonymous" />
+    <link rel="preload" as="image" type="image/webp" href="/assets/maneken/tanaya-sage.webp" fetchpriority="high" crossorigin="anonymous" />
     <!--@jsonld-->
   </head>
   <body>
@@ -49,7 +49,8 @@
           <a href="#atelier">Atelier</a>
           <a href="#seri">Seri</a>
           <a href="#ketentuan">Ketentuan</a>
-          <a href="#mitra">Mitra</a>
+          <a href="#kain">Kain</a>
+          <a href="#mitra">Pesan</a>
         </nav>
         <div class="nav__actions">
           <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">
@@ -79,11 +80,11 @@
               <p class="eyebrow">Lookbook grosir · Canio Boutique, Sukabumi</p>
               <h1 id="hero-title" class="hero__title"><span class="line"><span>Koleksi Grosir</span></span> <span class="line"><em>Canio</em></span></h1>
             </div>
-            <p class="hero__lede">Gamis bermotif dan atasan berlapis untuk butik Anda. Pilih koleksi, lalu gulir untuk melihat detail kain dan potongannya.</p>
+            <p class="hero__lede">Gamis bermotif dan atasan berlapis untuk butik Anda. Seret panggung atau pilih seri, lalu gulir untuk melihat warna dan detailnya.</p>
 
             <div class="plinth-label" data-plinth-label aria-hidden="true">
-              <span class="plinth-label__n" data-active-index>01 / 07</span>
-              <span class="plinth-label__name" data-active-name>Tanaya Ivory Sage</span>
+              <span class="plinth-label__n" data-active-index>01 / 10</span>
+              <span class="plinth-label__name" data-active-name>Tanaya Series</span>
             </div>
 
             <div class="hero__bar">
@@ -104,9 +105,13 @@
 
           <div class="breakdown" data-breakdown aria-hidden="true">
             <div class="breakdown__head">
-              <p class="eyebrow">Detail koleksi · <span data-bd-index>01 / 07</span></p>
-              <h2 class="breakdown__title" data-bd-name>Tanaya Ivory Sage</h2>
+              <p class="eyebrow">Detail koleksi · <span data-bd-index>01 / 10</span></p>
+              <h2 class="breakdown__title" data-bd-name>Tanaya Series</h2>
               <p class="breakdown__sub" data-bd-sub></p>
+              <div class="colors">
+                <p class="colors__k" id="colors-label" data-bd-colors-label>Pilih warna</p>
+                <div class="colors__list" role="group" aria-labelledby="colors-label" data-bd-colors></div>
+              </div>
               <div class="breakdown__switch">
                 <button type="button" data-prev aria-label="Seri sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
                 <button type="button" data-next aria-label="Seri berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
@@ -122,7 +127,7 @@
             </div>
             <div class="callout" data-callout="pack">
               <p class="callout__k"><span>03</span> Isi 1 seri grosir</p>
-              <p class="callout__v"><!--@pack-note--></p>
+              <p class="callout__v" data-bd-pack><!--@pack-note--></p>
             </div>
             <p class="breakdown__note">Tanyakan bahan, ukuran, dan stok warna terbaru kepada admin.</p>
           </div>
@@ -133,9 +138,9 @@
       <section id="seri" class="section catalog" aria-labelledby="seri-title">
         <div class="wrap">
           <header class="section__head reveal">
-            <p class="eyebrow">Katalog grosir · 7 pilihan</p>
+            <p class="eyebrow">Katalog grosir · 11 koleksi</p>
             <h2 id="seri-title" class="section__title">Pilih motif dan warna <em>untuk butik Anda.</em></h2>
-            <p class="section__lede">Bandingkan koleksi Tanaya, Aurelia, Naura Heritage, dan Signature. Minta rincian isi paket dan harga grosir langsung dari admin Canio.</p>
+            <p class="section__lede">Ketuk bulatan warna untuk mengganti manekinnya. Rincian isi paket dan harga grosir langsung dari admin Canio.</p>
           </header>
           <nav class="snav" aria-label="Lompat ke seri"><!--@series-nav--></nav>
           <div class="grid"><!--@series-cards--></div>
@@ -171,13 +176,38 @@
         </div>
       </section>
 
-      <!-- (6) CTA WhatsApp khusus mitra distributor -->
+      <!-- (6) Gulungan kain: motif yang sama sebelum dijahit -->
+      <section id="kain" class="section kain" aria-labelledby="kain-title">
+        <div class="wrap">
+          <header class="section__head kain__head reveal">
+            <h2 id="kain-title" class="section__title">Motif yang sama, <em>sebelum dijahit.</em></h2>
+            <p class="section__lede">Geser gulungannya untuk membandingkan motif tiap seri, lalu pilih warnanya.</p>
+          </header>
+        </div>
+        <div class="kain__stage" data-kain>
+          <canvas class="kain__canvas" data-kain-canvas aria-hidden="true"></canvas>
+          <img class="kain__img" data-kain-img width="1024" height="768" alt="" hidden />
+        </div>
+        <div class="wrap kain__bar">
+          <div class="kain__pick">
+            <button class="ring-nav__arrow" type="button" data-kain-prev aria-label="Kain sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+            <p class="kain__name"><span data-kain-index>01 / 10</span><strong data-kain-name>Tanaya Series</strong><span data-kain-warna>Ivory Sage</span></p>
+            <button class="ring-nav__arrow" type="button" data-kain-next aria-label="Kain berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+          </div>
+          <div class="kain__colors" role="group" aria-label="Pilih warna kain" data-kain-colors></div>
+          <button class="btn btn--dark" type="button" data-kain-pesan>Pesan motif ini</button>
+          <p class="kain__note">Gambar kain dibentangkan dari motif pada foto busana. Minta foto kain asli kepada admin sebelum memesan.</p>
+          <p class="sr-only" aria-live="polite" data-kain-live></p>
+        </div>
+      </section>
+
+      <!-- (7) Pemesanan lewat WhatsApp -->
       <section id="mitra" class="section mitra" aria-labelledby="mitra-title">
         <div class="wrap mitra__wrap">
           <div class="mitra__intro reveal">
-            <p class="eyebrow eyebrow--light">Mitra distributor</p>
-            <h2 id="mitra-title" class="section__title section__title--light">Ajukan kemitraan <em>grosir Canio.</em></h2>
-            <p class="mitra__lede">Sebutkan nama toko, kota tujuan, dan koleksi pilihan Anda untuk mendapatkan rincian harga serta ongkos kirim lewat WhatsApp.</p>
+            <p class="eyebrow eyebrow--light">Pemesanan grosir</p>
+            <h2 id="mitra-title" class="section__title section__title--light">Pesan koleksi <em>grosir Canio.</em></h2>
+            <p class="mitra__lede">Isi nama toko, kota, dan seri pilihan. Pesannya tersusun otomatis, lalu admin membalas dengan harga, stok, dan ongkos kirim.</p>
             <ul class="mitra__contact">
               <li><span>WhatsApp admin</span><a href="https://wa.me/27748304118" target="_blank" rel="noopener">Hubungi Admin</a></li>
               <li><span>Instagram</span><a href="https://www.instagram.com/canioboutique/" target="_blank" rel="noopener">@canioboutique</a></li>

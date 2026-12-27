@@ -3,16 +3,39 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://canio.biz.id/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
-    <image:image><image:loc>https://canio.biz.id/og-image.jpg</image:loc></image:image>
-    <image:image><image:loc>https://canio.biz.id/assets/series/almira.webp</image:loc></image:image>
-    <image:image><image:loc>https://canio.biz.id/assets/series/kirana.webp</image:loc></image:image>
-    <image:image><image:loc>https://canio.biz.id/assets/series/amara.webp</image:loc></image:image>
-    <image:image><image:loc>https://canio.biz.id/assets/series/rosalyn.webp</image:loc></image:image>
-    <image:image><image:loc>https://canio.biz.id/assets/series/naura-heritage.webp</image:loc></image:image>
-    <image:image><image:loc>https://canio.biz.id/assets/series/tanaya.webp</image:loc></image:image>
-    <image:image><image:loc>https://canio.biz.id/assets/series/adelia.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/tanaya-sage.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/tanaya-midnight.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/tanaya-blush-rose.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/tanaya-mocha.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/adelia-midnight-teal.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/adelia-misty-grace.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/adelia-sandy-olive.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/naura-sage.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/naura-beige.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/naura-taupe.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/naura-emas.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/naura-merah-muda.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/celestia-dusty-blue.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/celestia-blush-pink.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/celestia-soft-cream.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/celestia-midnight-black.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/celestia-ivory-white.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/aurelia-hitam.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/aurelia-biru.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/aurelia-merah-muda.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/aurelia-gading.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/aurelia-cokelat.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/kirana-warm-brown.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/kirana-deep-olive.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/kirana-dusty-blue.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/marbella-persian-green.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/naraya.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/canio-lumiere.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/organza-plum.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/organza-cokelat.webp</image:loc></image:image>
+    <image:image><image:loc>https://canio.biz.id/assets/maneken/organza-hitam.webp</image:loc></image:image>
   </url>
 </urlset>

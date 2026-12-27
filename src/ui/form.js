@@ -28,7 +28,7 @@ export function initMitraForm(form) {
     err.hidden = true;
     const seri = fd.getAll('seri').map(String);
     const lines = [
-      'Halo Admin Canio, saya ingin mengajukan kemitraan grosir (dari lookbook canio.biz.id).',
+      'Halo Admin Canio, saya ingin memesan grosir (dari lookbook canio.biz.id).',
       '',
       `Nama toko: ${toko}`,
       `Kota: ${kota}`,
